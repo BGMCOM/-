@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>个人基金量化看板</AssemblyName>
+    <RootNamespace>FundQuantDashboard</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="LLM_SETUP.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Data\**\*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <None Update="Data\**\*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>
