@@ -2,11 +2,11 @@
 
 Windows 本地基金搜索、公开行情、K 线、自选与持仓记录，以及候选筛选和定投回测工具。
 
-[项目详情与使用说明](https://xianyu-corner.pages.dev/project-mingche) · [个人网站](https://xianyu-corner.pages.dev) · [下载 V1.0](https://github.com/BGMCOM/mingche-fund-dashboard/releases/tag/V1.0)
+[项目详情与使用说明](https://xianyu-corner.pages.dev/project-mingche) · [个人网站](https://xianyu-corner.pages.dev) · [下载 V1.0.1](https://github.com/BGMCOM/mingche-fund-dashboard/releases/tag/V1.0.1)
 
 ## 下载与运行
 
-现有 V1.0 发布包 `FundQuantDashboard.zip` 约 **489 MB**。完整解压后运行 `个人基金量化看板.exe`；需要 Windows 10/11、.NET 10 ASP.NET Core Runtime 以及 Edge 或 Chrome。
+推荐下载 **V1.0.1**：`Mingche-FundDashboard-V1.0.1.zip`，约 **305 KB**，只含程序文件，不含 `Data/` 和 `BrowserProfile/`。完整解压后运行 `个人基金量化看板.exe`；需要 Windows 10/11、.NET 10 ASP.NET Core Runtime 以及 Edge 或 Chrome。
 
 从源码运行需要 .NET 10 SDK：
 
@@ -101,7 +101,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 ## 更新记录
 
-- 2026-11-28：仓库由 `-` 更名为 `mingche-fund-dashboard`；从原 V1.0 发布包补回缺失的 `wwwroot` 前端文件，验证源码启动，加入截图与使用文档。未更换历史发布包。
+- 2026-11-28：仓库由 `-` 更名为 `mingche-fund-dashboard`；从原 V1.0 发布包补回缺失的 `wwwroot` 前端文件，验证源码启动，加入截图与使用文档。另提供 V1.0.1 干净发布包，移除浏览器缓存与个人配置；旧包不再推荐使用。
 - 2026-07-26：V1.0 初始发布。
 
 许可证：GPL-3.0。本工具用于行情观察、记录和模拟研究，不提供自动交易或收益保证。
