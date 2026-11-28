@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>明澈 · 个人基金量化看板</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true">明</div>
+      <div>
+        <p class="eyebrow">PERSONAL FUND MONITOR</p>
+        <h1>明澈 · 个人基金量化看板</h1>
+      </div>
+    </div>
+    <div class="header-status">
+      <span id="data-state" class="state-badge state-loading">正在连接</span>
+      <span id="updated-at" class="updated-at">等待官方行情</span>
+    </div>
+  </header>
+
+  <nav class="primary-nav" aria-label="主导航">
+    <div class="primary-nav-inner">
+      <button class="nav-tab is-active" type="button" data-app-view="explore">基金广场</button>
+      <button class="nav-tab" type="button" data-app-view="research">研究助手</button>
+      <button class="nav-tab" type="button" data-app-view="dashboard">我的看板</button>
+    </div>
+  </nav>
+
+  <main id="explore-view" class="page-shell explore-view">
+    <section id="fund-search-home">
+      <div class="explore-heading">
+        <div>
+          <p class="section-kicker">DISCOVER FUNDS</p>
+          <h2>不知道代码，也能按名称找基金</h2>
+          <p>搜索仅用于定位场内基金代码；最新价和K线会重新从交易所官方接口读取。</p>
+        </div>
+      </div>
+
+      <div class="fund-search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="fund-search-input" type="search" autocomplete="off" placeholder="输入基金名称、指数主题或代码，例如：沪深300" aria-label="搜索基金">
+        <span id="fund-search-count" class="search-count"></span>
+      </div>
+
+      <div class="topic-chips" aria-label="常用主题">
+        <button type="button" data-topic="沪深300">沪深300</button>
+        <button type="button" data-topic="创业板">创业板</button>
+        <button type="button" data-topic="红利">红利</button>
+        <button type="button" data-topic="黄金">黄金</button>
+        <button type="button" data-topic="债券">债券</button>
+        <button type="button" data-topic="纳指">纳指</button>
+      </div>
+
+      <div class="browse-heading">
+        <div><p class="section-kicker">基金列表</p><h2 id="fund-result-title">常见指数样例</h2></div>
+        <span class="source-explainer">名称发现与行情证据分离</span>
+      </div>
+      <div id="fund-search-results" class="fund-result-list" aria-live="polite">
+        <div class="empty-state">正在读取基金目录…</div>
+      </div>
+      <p class="catalog-note">“常见指数样例”只用于帮助浏览，不代表推荐或收益承诺。场外基金只有每日净值，不应显示为盘中K线；首版详情聚焦交易所挂牌 ETF / LOF。</p>
+    </section>
+
+    <section id="fund-detail-view" class="fund-detail-view" hidden>
+      <button id="detail-back-button" class="back-button" type="button">← 返回基金列表</button>
+      <article class="detail-hero">
+        <div>
+          <div class="detail-identity">
+            <span id="detail-market" class="source-badge">—</span>
+            <span id="detail-code">—</span>
+          </div>
+          <h2 id="detail-name">正在读取基金详情</h2>
+          <p id="detail-time">等待官方行情</p>
+        </div>
+        <div class="detail-price">
+          <strong id="detail-last">—</strong>
+          <span id="detail-change">—</span>
+        </div>
+      </article>
+
+      <section class="detail-metrics" aria-label="基金行情摘要">
+        <div><span>今开</span><strong id="detail-open">—</strong></div>
+        <div><span>最高</span><strong id="detail-high">—</strong></div>
+        <div><span>最低</span><strong id="detail-low">—</strong></div>
+        <div><span>昨收</span><strong id="detail-prev-close">—</strong></div>
+        <div><span>成交额</span><strong id="detail-amount">—</strong></div>
+      </section>
+
+      <section class="panel kline-panel">
+        <div class="kline-toolbar">
+          <div>
+            <p class="section-kicker">官方历史行情</p>
+            <h2>K线与成交量</h2>
+          </div>
+          <div class="period-tabs" aria-label="K线周期">
+            <button type="button" class="is-active" data-period="day">日K</button>
+            <button type="button" data-period="week">周K</button>
+            <button type="button" data-period="month">月K</button>
+          </div>
+        </div>
+        <div id="kline-selected-summary" class="kline-selected-summary" aria-live="polite">移动指针或使用左右方向键查看单根K线</div>
+        <div class="kline-stage">
+          <canvas id="kline-canvas" tabindex="0" aria-label="基金K线图，可使用左右方向键逐根查看"></canvas>
+          <div id="kline-loading" class="chart-loading">正在读取交易所官方K线…</div>
+        </div>
+        <div class="kline-legend" aria-label="K线图例"><span class="legend-gain">红色：收涨</span><span class="legend-loss">绿色：收跌</span><span>下方柱形：成交量</span></div>
+      </section>
+
+      <section class="detail-actions-panel">
+        <div id="detail-source" class="detail-source">等待数据来源</div>
+        <div class="detail-actions">
+          <button id="detail-watch-button" class="button button-primary" type="button">加入我的看板</button>
+          <button id="detail-research-button" class="button button-secondary" type="button">用研究助手分析</button>
+          <button id="detail-position-button" class="button button-secondary" type="button">记录已有持仓</button>
+        </div>
+      </section>
+      <p class="catalog-note">K线展示的是交易所历史成交价格，不代表基金未来表现。真实交易仍需在持牌平台中由你本人确认。</p>
+    </section>
+  </main>
+
+  <main id="research-view" class="page-shell research-view" hidden>
+    <section class="research-hero">
+      <div>
+        <p class="section-kicker">FUND RESEARCH COPILOT</p>
+        <h2>选哪只、怎么投、为什么</h2>
+        <p>把 4433 候选筛查、定投回测和证据分析放在同一条研究路径中。</p>
+      </div>
+      <span class="source-badge">交易所行情 · 本地计算</span>
+    </section>
+
+    <section class="research-fund-picker" aria-label="选择研究基金">
+      <div class="research-selected-fund">
+        <span id="research-selected-market" class="source-badge">上交所</span>
+        <div><strong id="research-selected-name">沪深300ETF</strong><span id="research-selected-code">510300</span></div>
+        <span id="research-selected-status" class="research-selected-status">等待分析</span>
+      </div>
+      <div class="research-search-wrap">
+        <input id="research-fund-input" type="search" autocomplete="off" placeholder="按名称或主题更换基金" aria-label="搜索要研究的基金">
+        <div id="research-fund-results" class="research-search-results" hidden></div>
+      </div>
+    </section>
+
+    <nav class="research-tool-tabs" aria-label="研究工具">
+      <button type="button" class="is-active" data-research-tool="screen"><span>01</span>候选筛选<small>investool 思路</small></button>
+      <button type="button" data-research-tool="backtest"><span>02</span>定投回测<small>xalpha 思路</small></button>
+      <button type="button" data-research-tool="report"><span>03</span>证据分析<small>FinRobot 思路</small></button>
+    </nav>
+
+    <section id="research-screen-panel" class="panel research-tool-panel">
+      <div class="research-panel-heading">
+        <div>
+          <p class="section-kicker">候选集近似 4433</p>
+          <h2>先比较，再缩小范围</h2>
+          <p>按候选集内 3月、6月、1至5年收益排名检查；不是全市场同类净值排名。</p>
+        </div>
+        <button id="research-run-screen" class="button button-primary" type="button">开始筛选</button>
+      </div>
+      <div id="research-candidates" class="research-candidate-list" aria-label="筛选候选基金"></div>
+      <div id="research-screen-status" class="research-inline-status">默认选取常见指数基金，最多同时比较 12 只。</div>
+      <div class="table-scroll">
+        <table class="research-table">
+          <thead><tr><th>基金</th><th>3个月</th><th>6个月</th><th>1年</th><th>最大回撤</th><th>结果</th></tr></thead>
+          <tbody id="research-screen-results"><tr><td colspan="6"><div class="empty-state">点击“开始筛选”读取官方历史行情</div></td></tr></tbody>
+        </table>
+      </div>
+      <p id="research-screen-note" class="catalog-note">筛选只用于生成研究候选，不代表推荐。</p>
+    </section>
+
+    <section id="research-backtest-panel" class="panel research-tool-panel" hidden>
+      <div class="research-panel-heading">
+        <div>
+          <p class="section-kicker">定投策略复盘</p>
+          <h2>用历史行情验证“怎么投”</h2>
+          <p>比较固定投入、回撤加投和 200 日均线加投，结果不预测未来。</p>
+        </div>
+      </div>
+      <form id="research-backtest-form" class="backtest-controls">
+        <label>每次投入<input name="amount" type="number" min="10" max="1000000" step="10" value="1000" required></label>
+        <label>回测年限<select name="years"><option value="1">近 1 年</option><option value="3" selected>近 3 年</option><option value="5">近 5 年</option></select></label>
+        <label>投入频率<select name="frequency"><option value="monthly">每月首个交易日</option><option value="weekly">每周首个交易日</option></select></label>
+        <label>策略<select name="strategy"><option value="fixed">固定金额</option><option value="drawdown">涨跌 5% 动态投入</option><option value="ma200">跌破 200 日均线加倍</option></select></label>
+        <button class="button button-primary" type="submit">运行回测</button>
+      </form>
+      <div class="backtest-summary" aria-label="回测摘要">
+        <div><span>累计投入</span><strong id="backtest-invested">—</strong></div>
+        <div><span>期末市值</span><strong id="backtest-value">—</strong></div>
+        <div><span>收益 / 成本</span><strong id="backtest-return">—</strong></div>
+        <div><span>标的最大回撤</span><strong id="backtest-drawdown">—</strong></div>
+      </div>
+      <div id="backtest-chart" class="backtest-chart" role="img" aria-label="定投累计投入与模拟市值曲线"><div class="empty-state">设置参数后运行回测</div></div>
+      <p id="backtest-note" class="catalog-note">按交易日收盘价模拟，未计费率、分红和复权影响。</p>
+    </section>
+
+    <section id="research-report-panel" class="panel research-tool-panel" hidden>
+      <div class="research-panel-heading">
+        <div>
+          <p class="section-kicker">结构化证据报告</p>
+          <h2>看清收益、风险和数据边界</h2>
+          <p>先展示可验证事实，再给出下一步研究动作，不生成买卖指令。</p>
+        </div>
+        <button id="research-refresh-report" class="button button-secondary" type="button">重新分析</button>
+      </div>
+      <div id="research-report-summary" class="report-summary-grid">
+        <div><span>近一年</span><strong>—</strong></div><div><span>年化波动</span><strong>—</strong></div><div><span>最大回撤</span><strong>—</strong></div><div><span>样本交易日</span><strong>—</strong></div>
+      </div>
+      <div id="research-report-sections" class="report-section-list"><div class="empty-state">正在准备结构化分析…</div></div>
+      <p id="research-report-note" class="catalog-note"></p>
+    </section>
+
+    <section class="panel assistant-panel">
+      <div class="assistant-heading">
+        <div><p class="section-kicker">基金看板助手</p><h2>围绕当前基金提问</h2></div>
+        <div class="assistant-heading-actions">
+          <span id="assistant-mode" class="assistant-mode">本地证据模式</span>
+          <button id="assistant-key-settings-button" class="button button-secondary button-compact" type="button">配置 API Key</button>
+        </div>
+      </div>
+      <div class="assistant-provider-controls">
+        <label><span>模型服务</span><select id="assistant-provider" aria-label="模型服务"><option value="local">本地证据模式</option></select></label>
+        <label><span>具体模型</span><select id="assistant-model" aria-label="具体模型"><option value="local-evidence">local-evidence</option></select></label>
+        <small id="assistant-provider-note">联网模型密钥可在本机加密保存，也可从后端环境变量读取。</small>
+      </div>
+      <div class="assistant-prompts" aria-label="快捷问题">
+        <button type="button" data-assistant-prompt="这只基金风险怎么样？">风险怎么样</button>
+        <button type="button" data-assistant-prompt="适合怎样做定投回测？">怎么定投</button>
+        <button type="button" data-assistant-prompt="怎么用4433法则和其他基金比较？">怎样选基</button>
+      </div>
+      <div id="assistant-messages" class="assistant-messages" aria-live="polite">
+        <article class="assistant-message assistant-message-system">我只引用交易所行情和本地计算结果。你可以问收益、回撤、波动、趋势或定投策略。</article>
+      </div>
+      <form id="assistant-form" class="assistant-form">
+        <input name="question" maxlength="240" autocomplete="off" placeholder="例如：这只基金过去三年的回撤大吗？" required>
+        <button class="button button-primary" type="submit">发送</button>
+      </form>
+    </section>
+
+    <p class="disclaimer">研究助手不会连接支付宝或券商，不保存交易密码，也不会自动申购、赎回或下单。</p>
+  </main>
+
+  <main id="dashboard-view" class="page-shell" hidden>
+    <section id="connection-banner" class="connection-banner" hidden aria-live="polite"></section>
+
+    <section class="toolbar" aria-label="看板操作">
+      <div>
+        <p class="section-kicker">今日总览</p>
+        <p class="toolbar-note">场内行情与场外净值由本地服务刷新，仅用于观察与持仓估算。</p>
+      </div>
+      <div class="toolbar-actions">
+        <button id="refresh-button" class="button button-secondary" type="button">刷新基金数据</button>
+        <button id="add-watch-button" class="button button-secondary" type="button">添加观察基金</button>
+        <button id="add-position-button" class="button button-primary" type="button">记录持仓</button>
+      </div>
+    </section>
+
+    <section class="panel dashboard-fund-finder" aria-labelledby="dashboard-fund-search-title">
+      <div class="dashboard-fund-search-heading">
+        <div>
+          <p class="section-kicker">FIND &amp; ADD FUNDS</p>
+          <h2 id="dashboard-fund-search-title">搜索基金，加入我的看板</h2>
+          <p>和基金广场一样，输入名称、主题或代码即可查找场内外基金。</p>
+        </div>
+        <span class="source-explainer">点选后查看详情，也可直接加自选或记录持仓</span>
+      </div>
+      <div class="fund-search-box dashboard-page-search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="dashboard-fund-search-input" type="search" autocomplete="off" placeholder="输入基金名称、指数主题或代码，例如：易方达、沪深300、110011" aria-label="在我的看板搜索基金" aria-controls="dashboard-fund-search-results" aria-expanded="false">
+        <span id="dashboard-fund-search-count" class="search-count"></span>
+      </div>
+      <div class="topic-chips dashboard-topic-chips" aria-label="看板常用基金主题">
+        <button type="button" data-dashboard-topic="沪深300">沪深300</button>
+        <button type="button" data-dashboard-topic="债券">债券</button>
+        <button type="button" data-dashboard-topic="黄金">黄金</button>
+        <button type="button" data-dashboard-topic="红利">红利</button>
+        <button type="button" data-dashboard-topic="医药">医药</button>
+        <button type="button" data-dashboard-topic="纳指">纳指</button>
+      </div>
+      <p id="dashboard-fund-search-feedback" class="dashboard-search-feedback">输入几个字符后，相关基金会显示在这里。</p>
+      <div id="dashboard-fund-search-results" class="dashboard-search-result-list" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="portfolio-summary" aria-label="持有资产摘要">
+      <div class="portfolio-total">
+        <span>持有总金额（估算）</span>
+        <strong id="total-market-value">¥0.00</strong>
+        <small id="position-count">尚未记录持仓</small>
+      </div>
+      <div class="portfolio-summary-stats">
+        <div><span>今日收益</span><strong id="day-profit-loss">¥0.00</strong><small>按最新净值或昨收估算</small></div>
+        <div><span>持有收益</span><strong id="total-profit-loss">¥0.00</strong><small id="total-profit-loss-rate">0.00%</small></div>
+        <div><span>自选基金</span><strong id="watch-count">0</strong><small>场内行情 / 场外净值</small></div>
+      </div>
+    </section>
+
+    <section class="portfolio-content-grid">
+      <article class="panel portfolio-panel portfolio-holdings-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">MY HOLDINGS</p>
+            <h2>我的持有</h2>
+          </div>
+          <p class="panel-note">点击基金查看净值、K线与详细分析</p>
+        </div>
+        <div id="position-table" class="holding-card-list"></div>
+      </article>
+
+      <aside class="panel portfolio-panel portfolio-watch-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">WATCHLIST</p>
+            <h2>自选观察</h2>
+          </div>
+          <p class="panel-note">点击进入基金详情</p>
+        </div>
+        <div id="quote-table" class="watch-card-list"></div>
+      </aside>
+    </section>
+
+    <section class="analysis-grid portfolio-analysis-grid">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">采样走势</p>
+            <h2 id="chart-title">选择观察基金</h2>
+          </div>
+          <div id="chart-quote" class="chart-quote"></div>
+        </div>
+        <div id="chart-container" class="chart-container" role="img" aria-label="基金价格采样走势图">
+          <div class="empty-state">等待采集官方行情数据</div>
+        </div>
+        <div class="chart-caption">
+          <span>本地采样，不补造历史数据</span>
+          <span id="chart-range">—</span>
+        </div>
+      </article>
+
+      <aside class="panel alert-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">状态提醒</p>
+            <h2>需要你关注</h2>
+          </div>
+        </div>
+        <div id="alerts" class="alert-list" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="panel source-panel">
+      <div>
+        <p class="section-kicker">证据与来源</p>
+        <h2>数据透明</h2>
+      </div>
+      <div id="source-list" class="source-list"></div>
+    </section>
+
+    <p id="disclaimer" class="disclaimer"></p>
+  </main>
+
+  <dialog id="api-key-dialog" class="modal api-key-modal">
+    <form id="api-key-form">
+      <div class="modal-heading">
+        <div>
+          <p class="section-kicker">联网模型设置</p>
+          <h2>配置 API Key</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <p class="api-key-intro">选择服务商后保存密钥。页面不会显示已保存的密钥原文，也不会把密钥写入浏览器存储。</p>
+      <div id="api-key-provider-list" class="api-key-provider-list" aria-label="模型服务商"></div>
+      <div class="api-key-editor">
+        <p id="api-key-status" class="api-key-status" aria-live="polite"></p>
+        <label>API Key
+          <input id="api-key-input" name="apiKey" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false" placeholder="输入新的 API Key" required>
+        </label>
+        <p class="form-help">密钥由当前 Windows 用户加密保存在本机。若同时配置环境变量，程序优先使用环境变量。</p>
+      </div>
+      <div class="modal-actions api-key-actions">
+        <button id="api-key-delete-button" class="button button-danger" type="button">删除页面密钥</button>
+        <button class="button button-secondary" type="button" data-close-dialog>取消</button>
+        <button id="api-key-save-button" class="button button-primary" type="submit">保存密钥</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="watch-dialog" class="modal">
+    <form id="watch-form" method="dialog">
+      <div class="modal-heading">
+        <div>
+          <p class="section-kicker">基金观察</p>
+          <h2>按名称添加基金</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <label>基金名称或代码
+        <span class="dashboard-fund-search-wrap">
+          <input id="watch-fund-search" autocomplete="off" placeholder="例如：易方达蓝筹、沪深300、110011" required>
+          <span id="watch-fund-results" class="dashboard-fund-results" hidden></span>
+        </span>
+      </label>
+      <div id="watch-fund-selected" class="dashboard-fund-selected"><strong>尚未选择基金</strong><span>输入名称或代码后，从搜索结果中选择</span></div>
+      <input name="code" type="hidden"><input name="market" type="hidden"><input name="displayName" type="hidden">
+      <p class="form-help">支持支付宝、天天基金常见的单支公募基金名称，以及上交所、深交所场内基金。</p>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>取消</button><button class="button button-primary" type="submit">保存并刷新</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="position-dialog" class="modal">
+    <form id="position-form" method="dialog">
+      <div class="modal-heading">
+        <div>
+          <p class="section-kicker">本地持仓记录</p>
+          <h2>新增或更新持仓</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <label>基金名称或代码
+        <span class="dashboard-fund-search-wrap">
+          <input id="position-fund-search" autocomplete="off" placeholder="例如：易方达蓝筹、沪深300、110011" required>
+          <span id="position-fund-results" class="dashboard-fund-results" hidden></span>
+        </span>
+      </label>
+      <div id="position-fund-selected" class="dashboard-fund-selected"><strong>尚未选择基金</strong><span>选择后会自动加入我的看板</span></div>
+      <input name="code" type="hidden"><input name="market" type="hidden"><input name="displayName" type="hidden">
+      <label>持有份额<input name="units" type="number" min="0" step="0.01" placeholder="0.00" required></label>
+      <label>平均成本价<input name="averageCost" type="number" min="0" step="0.0001" placeholder="0.0000" required></label>
+      <p class="form-help">保存持仓时会自动加入基金观察；这里只记录你已手动确认的份额和成本，不执行购买。</p>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>取消</button><button class="button button-primary" type="submit">保存持仓</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="lifecycle.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="fund-explore.js" defer></script>
+  <script src="research.js" defer></script>
+</body>
+</html>
